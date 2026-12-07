@@ -1,0 +1,11 @@
+/dist/
+/host/*.exe
+*.pdb
+*.log
+*.tmp
+*.pem
+*.pfx
+.env
+.env.*
+.vs/
+.vscode/

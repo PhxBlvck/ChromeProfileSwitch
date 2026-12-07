@@ -1,0 +1,49 @@
+{
+  "manifest_version": 3,
+  "name": "切换 Chrome 个人资料",
+  "version": "1.0.0",
+  "description": "将当前网址交给另一份 Chrome 个人资料打开，随后关闭原标签页。",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzLEOUjrwU9N06b1zvcKGdXRoHEjgLheAXx85BW9CdijEBJxHlhXN/MgyblLM3qX0vwKgZ2A9/2dhVhDfZJ6UjG/7fUIiv0b+unTDo9aDuoKFCpEPbus7KGNDOHXeZ8piN6x3V5nP54qbJlHIw1T5L6PCnJW3hdvX7ipdCMIuDJ3qDRL2wkWw5IVKGdN3VgmTwP24ACHff5vJgwtGnbLofGjhcoqGg0iAJ6dMeyUfgvfBqg32XDSlDA3+U4KSZqYOLc6Rmxx/CoHqOCjL4Lb1FaOUkgiwzVwnHKbP+q+ErQhUBxgLtub/zJx7XQsmIKbqGCVNWpHY+t9Q9fqyZZk1SwIDAQAB",
+  "permissions": [
+    "tabs",
+    "nativeMessaging"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "icons": {
+    "32": "icon.png"
+  },
+  "action": {
+    "default_title": "切换 Chrome 个人资料",
+    "default_icon": {
+      "32": "icon.png"
+    },
+    "default_popup": "popup.html"
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "windows": "Ctrl+Shift+X"
+      },
+      "global": false
+    }
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "incognito": "not_allowed",
+  "content_scripts": [
+    {
+      "matches": [
+        "http://127.0.0.1/__chrome_profile_switch__/*"
+      ],
+      "run_at": "document_start",
+      "js": [
+        "marker.js"
+      ]
+    }
+  ],
+  "minimum_chrome_version": "116"
+}

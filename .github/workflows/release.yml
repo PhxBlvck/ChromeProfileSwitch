@@ -1,0 +1,70 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-main
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Build release archive
+        run: ./scripts/package.ps1
+
+      - name: Test packaged extension and native host
+        run: node --test tests/release.test.mjs
+
+      - name: Publish version from extension manifest
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = (Get-Content -Raw extension/manifest.json | ConvertFrom-Json).version
+          $tag = "v$version"
+          $rows = gh api --paginate "repos/$env:GH_REPO/releases?per_page=100" --jq '.[] | [.tag_name, .draft, .target_commitish] | @tsv'
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $row = $rows | Where-Object { ($_ -split "\t")[0] -ceq $tag } | Select-Object -First 1
+          if ($row -and ($row -split "\t")[1] -eq 'false') {
+            Write-Host "$tag is already published."
+            exit 0
+          }
+
+          $knownTag = git tag --list $tag
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if ($knownTag) {
+            $tagCommit = git rev-list -1 "refs/tags/$tag"
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            if ($tagCommit -ne $env:GITHUB_SHA) { throw "$tag points to a different commit." }
+          }
+          $asset = 'dist/ChromeProfileSwitch.zip'
+          if ($row) {
+            if (($row -split "\t")[2] -ne $env:GITHUB_SHA) { throw "Existing draft $tag has another target." }
+            gh release upload $tag $asset --clobber
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            gh release edit $tag --draft=false
+          } else {
+            gh release create $tag $asset --target $env:GITHUB_SHA --title "Chrome Profile Switch $tag" --notes "下载 ChromeProfileSwitch.zip，解压后运行 install.cmd，再在两份 Chrome 个人资料中加载同一个 extension 文件夹。"
+          }
+          exit $LASTEXITCODE

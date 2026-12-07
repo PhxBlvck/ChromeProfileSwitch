@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>切换 Chrome 个人资料 · 选项</title>
+  <style>
+    :root { color-scheme: light dark; font: 16px/1.6 system-ui, sans-serif; }
+    main { max-width: 36rem; margin: clamp(2rem, 10vh, 6rem) auto; padding: 0 1.25rem; }
+    h1 { font-size: 1.6rem; }
+    kbd { font: inherit; font-weight: 650; }
+    button { padding: .45rem .9rem; font: inherit; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>切换 Chrome 个人资料</h1>
+    <p>此个人资料的快捷键　<kbd id="shortcut" aria-live="polite">正在读取…</kbd></p>
+    <button type="button" id="edit">更改快捷键</button>
+    <p id="hint">在 Chrome 的快捷键页面找到「切换 Chrome 个人资料」，点铅笔后按下新组合键。两份个人资料可以分别设置。</p>
+    <p>在 Chrome 中按快捷键，可将当前标签页切换到另一份资料，包括新标签页和设置页。遇到仅在当前资料中有效的临时地址，会保留原页并在目标资料中打开新标签页。</p>
+    <p>目标网页使用该资料自己的登录状态。未提交的表单内容不会随网址转移。</p>
+  </main>
+  <script src="options.js"></script>
+</body>
+</html>

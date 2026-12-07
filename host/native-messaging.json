@@ -1,0 +1,9 @@
+{
+  "name": "local.chrome_profile_switch",
+  "description": "Local bridge for the shared Chrome profile switch extension",
+  "path": "ChromeProfileSwitch.exe",
+  "type": "stdio",
+  "allowed_origins": [
+    "chrome-extension://hmhgkbclkneaiacflpoibnaahmpbckoe/"
+  ]
+}
